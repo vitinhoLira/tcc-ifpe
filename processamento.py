@@ -138,6 +138,13 @@ def carregar_dados(caminho_alunos='respostas-alunos.xlsx', caminho_prof='respost
 
     # --- Professores ---
     col_modalidade_prof = df_prof.columns[3]
+
+    # Decisao da orientadora: manter apenas os coordenadores do IFPE.
+    # Remove todas as linhas onde a modalidade e "Ensino Medio Regular" (EREM Dom Sebastiao Leme).
+    df_prof = df_prof[
+        ~df_prof[col_modalidade_prof].str.contains('Ensino Médio Regular', na=False)
+    ].reset_index(drop=True)
+
     df_prof['instituicao'] = df_prof[col_modalidade_prof].apply(classificar_instituicao)
 
     col_dificuldades = df_prof.columns[6]
