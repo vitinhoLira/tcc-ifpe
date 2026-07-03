@@ -22,12 +22,11 @@ def limpar_idade(valor):
 
 
 def classificar_instituicao(modalidade):
-    """Classifica o professor como IFPE (coordenador) ou rede estadual,
-    a partir da modalidade de ensino informada."""
-    if 'Ensino Médio Regular' in str(modalidade):
-        return 'EREM Dom Sebastião Leme (Rede Estadual)'
+    """Classifica o professor como coordenador do IFPE.
+    Professores da rede estadual foram removidos da analise
+    por decisao da orientadora.
+    """
     return 'IFPE (Professor-Coordenador)'
-
 
 def extrair_minutos_totais(texto):
     """Reconhece o tempo de tela escrito em texto livre e converte para minutos."""
@@ -138,13 +137,6 @@ def carregar_dados(caminho_alunos='respostas-alunos.xlsx', caminho_prof='respost
 
     # --- Professores ---
     col_modalidade_prof = df_prof.columns[3]
-
-    # Decisao da orientadora: manter apenas os coordenadores do IFPE.
-    # Remove todas as linhas onde a modalidade e "Ensino Medio Regular" (EREM Dom Sebastiao Leme).
-    df_prof = df_prof[
-        ~df_prof[col_modalidade_prof].str.contains('Ensino Médio Regular', na=False)
-    ].reset_index(drop=True)
-
     df_prof['instituicao'] = df_prof[col_modalidade_prof].apply(classificar_instituicao)
 
     col_dificuldades = df_prof.columns[6]

@@ -321,32 +321,7 @@ with aba_cruzamentos:
         fig.tight_layout()
         st.pyplot(fig)
 
-    st.divider()
-    st.subheader("IFPE (Coordenadores) x Rede Estadual")
-    st.caption("Amostra: IFPE n=5 (coordenadores) | EREM Dom Sebastião Leme n=9")
 
-    col_resistencia = df_prof.columns[7]
-    col1, col2 = st.columns(2)
-    with col1:
-        ct1 = pd.crosstab(df_prof['instituicao'], df_prof[col_facilidade], normalize='index') * 100
-        fig, ax = plt.subplots(figsize=(7, 5))
-        ct1.plot(kind='barh', stacked=True, ax=ax, color=PALETA[:len(ct1.columns)])
-        ax.set_title('Facilidade de implementação?', fontsize=11, fontweight='bold')
-        ax.set_xlabel('% de respondentes do grupo')
-        ax.set_ylabel('')
-        ax.legend(fontsize=7)
-        fig.tight_layout()
-        st.pyplot(fig)
-    with col2:
-        ct2 = pd.crosstab(df_prof['instituicao'], df_prof[col_resistencia], normalize='index') * 100
-        fig, ax = plt.subplots(figsize=(7, 5))
-        ct2.plot(kind='barh', stacked=True, ax=ax, color=PALETA[:len(ct2.columns)])
-        ax.set_title('Resistência dos alunos?', fontsize=11, fontweight='bold')
-        ax.set_xlabel('% de respondentes do grupo')
-        ax.set_ylabel('')
-        ax.legend(fontsize=7)
-        fig.tight_layout()
-        st.pyplot(fig)
 
 # --- ABA 5: VOZ DOS PROFESSORES ---
 with aba_professores:
@@ -418,7 +393,7 @@ dados), `matplotlib`/`seaborn` (visualização) e `wordcloud` (nuvem de palavras
 **Limitações importantes a considerar:**
 
 - A classificação de sentimento das respostas dos professores é uma **heurística baseada em
-  léxico de palavras-chave**, calibrada manualmente lendo as 14 respostas desta pesquisa. Não é
+  léxico de palavras-chave**, calibrada manualmente lendo as 5 respostas desta pesquisa. Não é
   um modelo de Machine Learning treinado em uma base externa, e pode não capturar corretamente
   negações complexas ou ironia.
 - Alguns cruzamentos (como por curso) envolvem grupos pequenos (ex.: Administração, n=4), o que
@@ -429,6 +404,6 @@ dados), `matplotlib`/`seaborn` (visualização) e `wordcloud` (nuvem de palavras
   desejabilidade social.
 
 **Fonte dos dados:** formulários aplicados a alunos dos cursos técnicos do IFPE Campus Jaboatão
-dos Guararapes e a professores do IFPE (que também acumulam função de coordenação) e da EREM Dom
-Sebastião Leme (rede estadual de Pernambuco).
+dos Guararapes e a professores-coordenadores do IFPE (que acumulam a função de coordenação do
+curso técnico correspondente).
 """)
