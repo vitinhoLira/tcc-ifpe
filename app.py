@@ -210,6 +210,8 @@ with aba_antes_depois:
     st.markdown("##### Ver todas de uma vez")
     if st.checkbox("Mostrar painel com todas as comparações"):
         for nome, (ia, idp) in pares_perguntas.items():
+            if nome == escolha:
+                continue  # já está sendo exibido acima, não duplicar
             st.pyplot(grafico_antes_depois(df_alunos, ia, idp, nome))
 
 # --- ABA 3: APPS E TEMPO DE TELA ---
@@ -309,6 +311,7 @@ with aba_cruzamentos:
         ax.set_title('ANTES da Lei', fontsize=11, fontweight='bold')
         ax.set_xlabel('% de respostas dentro do curso')
         ax.set_ylabel('')
+        ax.legend(title='', loc='lower right', fontsize=9)
         fig.tight_layout()
         st.pyplot(fig)
     with col2:
@@ -318,6 +321,7 @@ with aba_cruzamentos:
         ax.set_title('DEPOIS da Lei', fontsize=11, fontweight='bold')
         ax.set_xlabel('% de respostas dentro do curso')
         ax.set_ylabel('')
+        ax.legend(title='', loc='lower right', fontsize=9)
         fig.tight_layout()
         st.pyplot(fig)
 
