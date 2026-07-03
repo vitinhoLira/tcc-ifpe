@@ -210,8 +210,6 @@ with aba_antes_depois:
     st.markdown("##### Ver todas de uma vez")
     if st.checkbox("Mostrar painel com todas as comparações"):
         for nome, (ia, idp) in pares_perguntas.items():
-            if nome == escolha:
-                continue  # já está sendo exibido acima, não duplicar
             st.pyplot(grafico_antes_depois(df_alunos, ia, idp, nome))
 
 # --- ABA 3: APPS E TEMPO DE TELA ---
@@ -289,6 +287,57 @@ with aba_apps:
             ax.text(i, v + 0.3, str(v), ha='center', fontweight='bold')
         st.pyplot(fig)
 
+    st.markdown("##### Idade de quem joga x quem não joga no celular")
+    st.caption(
+        "Alunos mais jovens tendem a jogar mais: média de idade dos jogadores é 18 anos, "
+        "contra 24 anos entre os que não jogam."
+    )
+
+    col_joga = df_alunos.columns[17]
+    df_jogo = df_alunos[[col_joga, 'idade_limpa']].dropna()
+    df_jogo = df_jogo.rename(columns={col_joga: 'Joga no celular', 'idade_limpa': 'Idade'})
+
+    jogadores = df_jogo[df_jogo['Joga no celular'] == 'Sim']['Idade']
+    nao_jogadores = df_jogo[df_jogo['Joga no celular'] == 'Não']['Idade']
+
+    fig, axes = plt.subplots(1, 2, figsize=(14, 5.5))
+    fig.suptitle('Relação entre Idade e Hábito de Jogar no Celular',
+                 fontsize=14, fontweight='bold', y=1.02)
+
+    # Boxplot com média marcada
+    sns.boxplot(data=df_jogo, x='Joga no celular', y='Idade',
+                hue='Joga no celular', palette={'Sim': PALETA[0], 'Não': PALETA[3]},
+                order=['Sim', 'Não'], legend=False, ax=axes[0], width=0.5)
+    for i, (grupo, cor) in enumerate([('Sim', PALETA[0]), ('Não', PALETA[3])]):
+        media = df_jogo[df_jogo['Joga no celular'] == grupo]['Idade'].mean()
+        mediana = df_jogo[df_jogo['Joga no celular'] == grupo]['Idade'].median()
+        axes[0].plot(i, media, 'D', color=PALETA[2], markersize=9, zorder=5,
+                     label='Média ◆' if i == 0 else '')
+        axes[0].annotate(f'Média: {media:.1f}\nMediana: {mediana:.0f}',
+                         xy=(i, media), xytext=(i + 0.28, media + 1.5), fontsize=8.5)
+    axes[0].set_title('Distribuição de Idades por Grupo\n(boxplot com média ◆)',
+                      fontsize=11, fontweight='bold')
+    axes[0].set_xlabel('')
+    axes[0].set_ylabel('Idade')
+    axes[0].legend(fontsize=9)
+
+    # Histograma sobreposto
+    axes[1].hist(jogadores, bins=8, alpha=0.65, color=PALETA[0],
+                 label=f'Joga (n={len(jogadores)})', edgecolor='white')
+    axes[1].hist(nao_jogadores, bins=8, alpha=0.65, color=PALETA[3],
+                 label=f'Não joga (n={len(nao_jogadores)})', edgecolor='white')
+    axes[1].axvline(jogadores.mean(), color=PALETA[0], linestyle='--', linewidth=2,
+                    label=f'Média jogadores: {jogadores.mean():.1f}')
+    axes[1].axvline(nao_jogadores.mean(), color=PALETA[3], linestyle='--', linewidth=2,
+                    label=f'Média não jogadores: {nao_jogadores.mean():.1f}')
+    axes[1].set_title('Sobreposição de Idades por Grupo', fontsize=11, fontweight='bold')
+    axes[1].set_xlabel('Idade')
+    axes[1].set_ylabel('Quantidade de Alunos')
+    axes[1].legend(fontsize=8.5)
+
+    fig.tight_layout()
+    st.pyplot(fig)
+
 # --- ABA 4: CRUZAMENTOS ---
 with aba_cruzamentos:
     st.header("Cruzamentos entre grupos")
@@ -311,7 +360,6 @@ with aba_cruzamentos:
         ax.set_title('ANTES da Lei', fontsize=11, fontweight='bold')
         ax.set_xlabel('% de respostas dentro do curso')
         ax.set_ylabel('')
-        ax.legend(title='', loc='lower right', fontsize=9)
         fig.tight_layout()
         st.pyplot(fig)
     with col2:
@@ -321,11 +369,35 @@ with aba_cruzamentos:
         ax.set_title('DEPOIS da Lei', fontsize=11, fontweight='bold')
         ax.set_xlabel('% de respostas dentro do curso')
         ax.set_ylabel('')
-        ax.legend(title='', loc='lower right', fontsize=9)
         fig.tight_layout()
         st.pyplot(fig)
 
+    st.divider()
+    st.subheader("IFPE (Coordenadores) x Rede Estadual")
+    st.caption("Amostra: IFPE n=5 (coordenadores) | EREM Dom Sebastião Leme n=9")
 
+    col_resistencia = df_prof.columns[7]
+    col1, col2 = st.columns(2)
+    with col1:
+        ct1 = pd.crosstab(df_prof['instituicao'], df_prof[col_facilidade], normalize='index') * 100
+        fig, ax = plt.subplots(figsize=(7, 5))
+        ct1.plot(kind='barh', stacked=True, ax=ax, color=PALETA[:len(ct1.columns)])
+        ax.set_title('Facilidade de implementação?', fontsize=11, fontweight='bold')
+        ax.set_xlabel('% de respondentes do grupo')
+        ax.set_ylabel('')
+        ax.legend(fontsize=7)
+        fig.tight_layout()
+        st.pyplot(fig)
+    with col2:
+        ct2 = pd.crosstab(df_prof['instituicao'], df_prof[col_resistencia], normalize='index') * 100
+        fig, ax = plt.subplots(figsize=(7, 5))
+        ct2.plot(kind='barh', stacked=True, ax=ax, color=PALETA[:len(ct2.columns)])
+        ax.set_title('Resistência dos alunos?', fontsize=11, fontweight='bold')
+        ax.set_xlabel('% de respondentes do grupo')
+        ax.set_ylabel('')
+        ax.legend(fontsize=7)
+        fig.tight_layout()
+        st.pyplot(fig)
 
 # --- ABA 5: VOZ DOS PROFESSORES ---
 with aba_professores:
@@ -397,7 +469,7 @@ dados), `matplotlib`/`seaborn` (visualização) e `wordcloud` (nuvem de palavras
 **Limitações importantes a considerar:**
 
 - A classificação de sentimento das respostas dos professores é uma **heurística baseada em
-  léxico de palavras-chave**, calibrada manualmente lendo as 5 respostas desta pesquisa. Não é
+  léxico de palavras-chave**, calibrada manualmente lendo as 14 respostas desta pesquisa. Não é
   um modelo de Machine Learning treinado em uma base externa, e pode não capturar corretamente
   negações complexas ou ironia.
 - Alguns cruzamentos (como por curso) envolvem grupos pequenos (ex.: Administração, n=4), o que
@@ -408,6 +480,6 @@ dados), `matplotlib`/`seaborn` (visualização) e `wordcloud` (nuvem de palavras
   desejabilidade social.
 
 **Fonte dos dados:** formulários aplicados a alunos dos cursos técnicos do IFPE Campus Jaboatão
-dos Guararapes e a professores-coordenadores do IFPE (que acumulam a função de coordenação do
-curso técnico correspondente).
+dos Guararapes e a professores do IFPE (que também acumulam função de coordenação) e da EREM Dom
+Sebastião Leme (rede estadual de Pernambuco).
 """)
