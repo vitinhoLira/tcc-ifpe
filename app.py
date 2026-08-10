@@ -338,6 +338,15 @@ with aba_apps:
     fig.tight_layout()
     st.pyplot(fig)
 
+    st.caption(
+        "📚 A média de idade dos jogadores encontrada nesta pesquisa (18,2 anos) é "
+        "compatível com a literatura nacional sobre o perfil etário de jogadores "
+        "eletrônicos no Brasil, estimada em torno de 19 anos. Fonte: GONÇALVES, M. K.; "
+        "AZAMBUJA, L. S. Onde termina o uso recreativo e inicia a dependência de jogos "
+        "eletrônicos: uma revisão da literatura. *Aletheia*, v. 54, n. 1, p. 146-155, 2021. "
+        "Disponível em: https://pepsic.bvsalud.org/pdf/aletheia/v54n1/v54n1a17.pdf"
+    )
+
 # --- ABA 4: CRUZAMENTOS ---
 with aba_cruzamentos:
     st.header("Cruzamentos entre grupos")
